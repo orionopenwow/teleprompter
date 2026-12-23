@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Teleprompter and recorder</title>
+<meta name="description" content="Read a script from your phone or computer, record it, and save the MP3.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#3b0a1e;--deep:#28050f;--ink:#fff;--soft:#e9b9c8;--dim:#a8647c;--red:#ff3b4e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Lexend,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;background:#5a1731;padding:8px 14px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.4}
+h1{font-size:17px;margin:0;padding:12px 16px 8px}
+#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 16px 10px}
+#tabs button{padding:6px 2px;font-size:14px}
+#tabs button[aria-pressed=true]{background:#fff;color:#3b0a1e;font-weight:600}
+#stage{flex:1;position:relative;overflow:hidden;background:var(--deep)}
+#text{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:26vh 20px 60vh;-webkit-overflow-scrolling:touch}
+#text p{margin:0 auto .7em;max-width:18em;font-weight:600;line-height:1.28;color:var(--dim);cursor:pointer}
+#text p.on{color:#fff}
+#count{position:absolute;inset:0;display:none;place-items:center;font-size:140px;font-weight:700;background:var(--deep)}
+#msg{padding:10px 16px;background:#fff;color:#3b0a1e;font-size:15px}
+#msg:empty{display:none}
+#bar{padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:10px}
+.row{display:flex;gap:10px;align-items:center}
+.row label{flex:1;font-size:14px;color:var(--soft)}
+input[type=range]{display:block;width:100%;height:28px;accent-color:#fff}
+#rec{flex:1;background:var(--red);color:#28050f;font-weight:700;font-size:18px;min-height:56px}
+#rec.live{background:#fff}
+#time{font-variant-numeric:tabular-nums;font-weight:600;width:3.2em;text-align:right}
+#lvl{height:6px;border-radius:3px;background:#5a1731;overflow:hidden}#lvl i{display:block;height:100%;width:0;background:#fff}
+#takes>small{font-size:14px;color:var(--soft)}
+#takes{max-height:28vh;overflow-y:auto;display:grid;gap:8px}
+.take{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;background:#4b1027;border-radius:12px;padding:8px 10px}
+.take b{font-size:14px;font-weight:600}.take audio{grid-column:1/-1;width:100%;height:40px}
+h1,#tabs,#bar{width:100%;max-width:760px;margin-inline:auto}
+.save{background:#fff;color:#3b0a1e;font-weight:600}
+</style></head><body>
+<h1>Read, record, save the MP3</h1>
+<div id="tabs" role="group" aria-label="Choose a script"></div>
+<div id="stage"><div id="text"></div><div id="count" aria-live="assertive"></div></div>
+<div id="msg" role="status"></div>
+<div id="bar">
+<div id="lvl" aria-hidden="true"><i></i></div>
+<div class="row"><button id="rec">Record</button><button id="only">Scroll only</button><span id="time">0:00</span></div>
+<div class="row" id="opts"><label>Speed <input id="speed" type="range" min="90" max="240" step="5"></label><label>Text size <input id="size" type="range" min="22" max="54"></label></div>
+<div id="takes"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js" integrity="sha384-xuasJXVcyv3hZq0eYpelEkBC8l4yufatZXDsKuyCU2rqfhDCb+ftuE/mSfZAteiK" crossorigin="anonymous"></script>
+<script>{
+const S=[
+['Job board','1-job-board',`What if the Earth had a job board?
+This is it.
+Spin it. Every pin is something people are trying to fix.
+Clear a storm drain.
+Map the shade at five bus stops.
+Give blood.
+About an hour each.
+Type in your town, fly there, and raise your hand for something.
+No résumé. You just show up.
+World of Ideas dot Earth.
+So, what would you put on the map?`],
+['Scrolling','2-scrolling',`What if scrolling actually fixed something?
+This feed has no dances and no drama.
+Every swipe is an idea for a better world.
+End hunger, one region at a time.
+Give every person without a home a key first.
+Solar power, owned by the whole block.
+And in between, there's small jobs that need a human.
+If you like one, tap “I can help.”
+If it's not for you, keep swiping.
+Same thumb. Better planet.
+World of Ideas dot Earth.`],
+['Your town','3-your-town',`Your town is asleep.
+On World of Ideas, every town starts out like this.
+Brown grass, empty lots, nobody outside.
+Now watch what it looks like when people do good deeds.
+Trees. Gardens. A free store that's actually stocked.
+So here's how it works. You do something good.
+You pick up litter, you water a tree, you stock a free pantry.
+Then you log it, and another human checks that it's real.
+Five checked deeds wake up a whole part of your town.
+And right now, the leaderboard is empty. Nobody's on it.
+The first checked deed takes first place.
+So which town wakes up first?
+World of Ideas dot Earth.`],
+['Somebody','4-somebody',`Somebody should really fix that.
+You've said it. I've said it.
+So, who's somebody?
+If you see a problem, tap “Spot something.”
+Litter, a blocked drain, a broken sidewalk.
+Say where it is, in one line, and post it.
+If you've got something bigger, share it as an idea.
+And then it stops being just your idea.
+People can vote on it, question it, and join the crew.
+This one's about getting everybody housed.
+And it's not a slogan, it's got a plan.
+There's a goal, a way to tell if it worked, and the next three things to do.
+The tasks are small enough that a stranger could pick one up this week.
+You don't have to save the whole world.
+You just have to take one piece of it.
+So what would you fix first?
+Tell me in the comments, and then go post it.
+World of Ideas dot Earth.`]];
+const $=i=>document.getElementById(i),get=(k,d)=>{try{return localStorage.getItem('tp-'+k)??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('tp-'+k,v)}catch{}};
+let cur=+get('cur',0)||0,line=0,run=0,state='idle',R,stream,ctx,ana,t0=0,wake,urls=[],mem=[],busy=false;
+const say=t=>$('msg').textContent=t||'';
+// takes stay in this phone's browser until deleted
+const db=new Promise(ok=>{try{const q=indexedDB.open('teleprompter',1);q.onupgradeneeded=()=>q.result.createObjectStore('takes',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch{ok(null)}});
+const tx=async(m,f)=>{const d=await db;if(!d)throw 0;return new Promise((ok,no)=>{const t=d.transaction('takes',m),q=f(t.objectStore('takes'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})};
+const all=async()=>{try{return[...await tx('readonly',s=>s.getAll()),...mem]}catch{return mem}};
+const ps=()=>[...$('text').children];
+function mark(i,smooth=true){line=i;ps().forEach((p,n)=>p.classList.toggle('on',n===i));const p=ps()[i],b=$('text');if(p)b.scrollTo({top:p.offsetTop-b.clientHeight*.3,behavior:smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'auto'})}
+function roll(){clearTimeout(run);const p=ps()[line];if(!p||state==='idle')return;
+const w=p.textContent.split(/\s+/).length;run=setTimeout(()=>{if(line<ps().length-1){mark(line+1);roll()}},w/+$('speed').value*6e4+450)}
+function show(i){cur=i;put('cur',i);$('text').replaceChildren(...S[i][2].split('\n').map((t,n)=>{const p=document.createElement('p');p.textContent=t;p.onclick=()=>{mark(n);roll()};return p}));
+[...$('tabs').children].forEach((b,n)=>b.setAttribute('aria-pressed',n===i));mark(0,false);takes()}
+S.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s[0];b.onclick=()=>state==='idle'&&!busy&&show(i);$('tabs').append(b)});
+$('speed').value=get('speed',165);$('size').value=get('size',34);
+const size=()=>{$('text').style.fontSize=$('size').value+'px'};size();
+$('speed').oninput=e=>put('speed',e.target.value);$('size').oninput=e=>{put('size',e.target.value);size()};
+const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+async function count(){const c=$('count');c.style.display='grid';for(const n of[3,2,1]){c.textContent=n;await new Promise(r=>setTimeout(r,800))}c.style.display='none'}
+function ui(){const l=state!=='idle';$('rec').textContent=state==='rec'?'Stop':'Record';$('rec').classList.toggle('live',state==='rec');$('rec').disabled=state==='wait'||state==='scroll'||busy;$('only').textContent=state==='scroll'?'Stop':'Scroll only';$('only').disabled=state==='rec'||state==='wait'||busy;$('opts').hidden=l;$('opts').style.display=l?'none':'';$('takes').style.display=l?'none':''}
+function tick(){if(state==='idle'||state==='wait')return;$('time').textContent=clock((performance.now()-t0)/1e3);
+if(ana){const a=new Float32Array(ana.fftSize);ana.getFloatTimeDomainData(a);let m=0;for(const x of a)m=Math.max(m,Math.abs(x));$('lvl').firstChild.style.width=Math.min(100,m*130)+'%'}requestAnimationFrame(tick)}
+async function begin(kind){try{wake=await navigator.wakeLock?.request('screen')}catch{}
+state='wait';ui();mark(0,false);await count();state=kind;t0=performance.now();ui();tick();roll()}
+function end(){clearTimeout(run);state='idle';wake?.release?.().catch(()=>{});wake=null;$('lvl').firstChild.style.width=0;ui()}
+const off=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null;ctx?.close().catch(()=>{});ctx=ana=null};
+$('only').onclick=()=>state==='scroll'?end():begin('scroll');
+$('rec').onclick=async()=>{
+if(state==='rec'){R.stop();return}
+say('');state='wait';ui();
+try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw{name:'NotAllowedError'};
+stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}})}
+catch(e){end();say(e.name==='NotFoundError'?'No microphone was found on this device.':'The microphone is blocked here. If this page opened inside another app, open it in Safari or Chrome instead, then allow the microphone. “Scroll only” still works while another device records.');return}
+try{ctx=new AudioContext();ana=ctx.createAnalyser();ctx.createMediaStreamSource(stream).connect(ana);ctx.resume()}catch{ana=null}
+const bits=[],who=cur;R=new MediaRecorder(stream,{audioBitsPerSecond:192000});
+R.ondataavailable=e=>e.data.size&&bits.push(e.data);
+R.onerror=()=>say('Recording stopped because of a microphone error.');
+R.onstop=async()=>{const type=R.mimeType,raw=new Blob(bits,{type}),sec=(performance.now()-t0)/1e3;off();busy=true;end();say('Making the MP3…');
+if(!raw.size)say('Nothing was recorded. Please try again.');
+else try{await keep(who,await mp3(raw));say('')}
+catch(e){await keep(who,{blob:raw,sec,type,ext:/mp4|aac/.test(type)?'m4a':'webm'});say('This take could not be made into an MP3, so it was kept in the browser’s own format. You can still play it and save it.')}
+busy=false;ui();takes()};
+await begin('rec');R.start(1000)};
+async function mp3(blob){const o=new OfflineAudioContext(1,1,44100),b=await o.decodeAudioData(await blob.arrayBuffer()),n=b.length,c=b.numberOfChannels,ch=[...Array(c)].map((_,i)=>b.getChannelData(i)),enc=new lamejs.Mp3Encoder(1,44100,192),out=[];
+for(let i=0,k=0;i<n;i+=1152){const m=Math.min(1152,n-i),s=new Int16Array(m);for(let j=0;j<m;j++){let v=0;for(const x of ch)v+=x[i+j]/c;s[j]=Math.max(-1,Math.min(1,v))*32767}
+const d=enc.encodeBuffer(s);if(d.length)out.push(new Uint8Array(d));if(++k%200===0)await new Promise(r=>setTimeout(r))}
+const d=enc.flush();if(d.length)out.push(new Uint8Array(d));return{blob:new Blob(out,{type:'audio/mpeg'}),sec:n/44100}}
+async function keep(who,{blob,sec,type='audio/mpeg',ext='mp3'}){const L=(await all()).filter(t=>t.who===who),no=Math.max(0,...L.map(t=>t.no))+1,t={id:Date.now(),who,no,sec,type,ext,buf:await blob.arrayBuffer()};
+try{await tx('readwrite',s=>s.put(t))}catch{mem.push(t)}}
+async function takes(){const L=(await all()).filter(t=>t.who===cur).sort((a,b)=>b.no-a.no);urls.forEach(URL.revokeObjectURL);urls=[];
+$('takes').replaceChildren(...L.map(t=>{const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('button'),x=document.createElement('button'),a=document.createElement('audio'),blob=new Blob([t.buf],{type:t.type}),u=URL.createObjectURL(blob);urls.push(u);d.className='take';b.textContent=`Take ${t.no}, ${clock(t.sec)}`;a.controls=true;a.src=u;a.preload='metadata';
+s.className='save';s.textContent='Save '+t.ext.toUpperCase();s.onclick=()=>{const l=document.createElement('a');l.href=u;l.download=`${S[t.who][1]}-take${t.no}.${t.ext}`;document.body.append(l);l.click();l.remove();say('Saved to your downloads.')};
+let sure=0;x.textContent='Delete';x.onclick=async()=>{if(!sure){sure=1;x.textContent='Really?';setTimeout(()=>{sure=0;x.textContent='Delete'},3000);return}mem=mem.filter(m=>m.id!==t.id);try{await tx('readwrite',q=>q.delete(t.id))}catch{}takes()};
+d.append(b,s,x,a);return d}));
+if(!L.length){const e=document.createElement('small');e.textContent='Your takes appear here. They stay on this device until you save them.';$('takes').append(e)}}
+show(Math.min(cur,3));ui();
+}</script></body></html>
