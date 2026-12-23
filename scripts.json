@@ -1,0 +1,89 @@
+{
+ "scripts": [
+  {
+   "id": "1-job-board",
+   "group": "First four videos",
+   "title": "Job board for Earth",
+   "note": "The globe",
+   "lines": [
+    "What if the Earth had a job board?",
+    "This is it.",
+    "Spin it. Every pin is something people are trying to fix.",
+    "Clear a storm drain.",
+    "Map the shade at five bus stops.",
+    "Give blood.",
+    "About an hour each.",
+    "Type in your town, fly there, and raise your hand for something.",
+    "No résumé. You just show up.",
+    "World of Ideas dot Earth.",
+    "So, what would you put on the map?"
+   ]
+  },
+  {
+   "id": "2-scrolling",
+   "group": "First four videos",
+   "title": "Scrolling that fixes something",
+   "note": "The swipe feed",
+   "lines": [
+    "What if scrolling actually fixed something?",
+    "This feed has no dances and no drama.",
+    "Every swipe is an idea for a better world.",
+    "End hunger, one region at a time.",
+    "Give every person without a home a key first.",
+    "Solar power, owned by the whole block.",
+    "And in between, there's small jobs that need a human.",
+    "If you like one, tap “I can help.”",
+    "If it's not for you, keep swiping.",
+    "Same thumb. Better planet.",
+    "World of Ideas dot Earth."
+   ]
+  },
+  {
+   "id": "3-your-town",
+   "group": "First four videos",
+   "title": "Your town is asleep",
+   "note": "Good deeds",
+   "lines": [
+    "Your town is asleep.",
+    "On World of Ideas, every town starts out like this.",
+    "Brown grass, empty lots, nobody outside.",
+    "Now watch what it looks like when people do good deeds.",
+    "Trees. Gardens. A free store that's actually stocked.",
+    "So here's how it works. You do something good.",
+    "You pick up litter, you water a tree, you stock a free pantry.",
+    "Then you log it, and another human checks that it's real.",
+    "Five checked deeds wake up a whole part of your town.",
+    "And right now, the leaderboard is empty. Nobody's on it.",
+    "The first checked deed takes first place.",
+    "So which town wakes up first?",
+    "World of Ideas dot Earth."
+   ]
+  },
+  {
+   "id": "4-somebody",
+   "group": "First four videos",
+   "title": "Somebody should fix that",
+   "note": "Spot it, share it, plan it",
+   "lines": [
+    "Somebody should really fix that.",
+    "You've said it. I've said it.",
+    "So, who's somebody?",
+    "If you see a problem, tap “Spot something.”",
+    "Litter, a blocked drain, a broken sidewalk.",
+    "Say where it is, in one line, and post it.",
+    "If you've got something bigger, share it as an idea.",
+    "And then it stops being just your idea.",
+    "People can vote on it, question it, and join the crew.",
+    "This one's about getting everybody housed.",
+    "And it's not a slogan, it's got a plan.",
+    "There's a goal, a way to tell if it worked, and the next three things to do.",
+    "The tasks are small enough that a stranger could pick one up this week.",
+    "You don't have to save the whole world.",
+    "You just have to take one piece of it.",
+    "So what would you fix first?",
+    "Tell me in the comments, and then go post it.",
+    "World of Ideas dot Earth."
+   ]
+  }
+ ]
+}
